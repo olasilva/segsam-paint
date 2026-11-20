@@ -1,0 +1,22 @@
+:root {
+  --red: #E31E24;
+  --blue: #0A2A88;
+  --blue-light: #1E5FD6;
+  --navy: #001845;
+  --bg: #F8FAFC;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--navy); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--red), #b8151b);
+  color: #fff; padding: 14px 32px; border-radius: 50px;
+  border: none; font-weight: 700; cursor: pointer;
+  transition: transform .2s, box-shadow .2s;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(227,30,36,.35); }
+.btn-outline {
+  background: transparent; color: var(--blue); padding: 12px 28px;
+  border: 2px solid var(--blue); border-radius: 50px; font-weight: 600; cursor: pointer;
+}
+.container { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
