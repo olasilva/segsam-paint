@@ -1,26 +1,31 @@
 import { Routes, Route } from 'react-router-dom';
-import Home from './pages/Home';
-import Portfolio from './pages/Portfolio';
-import Contact from './pages/Contact';
-import AdminLogin from './pages/AdminLogin';
-import AdminDashboard from './pages/AdminDashboard';
-import ProtectedRoute from './components/ProtectedRoute';
+import SiteLayout from './components/SiteLayout.jsx';
+import Home from './pages/Home.jsx';
+import Products from './pages/Products.jsx'; // <-- New Import
+import Works from './pages/Works.jsx';
+import WorkDetail from './pages/WorkDetail.jsx';
+import NotFound from './pages/NotFound.jsx';
+import AdminLogin from './pages/admin/AdminLogin.jsx';
+import AdminGuard from './pages/admin/AdminGuard.jsx';
+import Dashboard from './pages/admin/Dashboard.jsx';
+import WorkForm from './pages/admin/WorkForm.jsx';
 
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/portfolio" element={<Portfolio />} />
-      <Route path="/contact" element={<Contact />} />
-      <Route path="/admin/login" element={<AdminLogin />} />
-      <Route
-        path="/admin"
-        element={
-          <ProtectedRoute>
-            <AdminDashboard />
-          </ProtectedRoute>
-        }
-      />
+      <Route element={<SiteLayout />}>
+        <Route index element={<Home />} />
+        <Route path="products" element={<Products />} /> {/* <-- New Route */}
+        <Route path="work" element={<Works />} />
+        <Route path="work/:id" element={<WorkDetail />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+      <Route path="admin/login" element={<AdminLogin />} />
+      <Route path="admin" element={<AdminGuard />}>
+        <Route index element={<Dashboard />} />
+        <Route path="works/new" element={<WorkForm />} />
+        <Route path="works/:id/edit" element={<WorkForm />} />
+      </Route>
     </Routes>
   );
 }

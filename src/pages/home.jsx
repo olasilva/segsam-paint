@@ -1,90 +1,138 @@
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-import api from '../api/client';
-import Navbar from '../components/Navbar';
-import Hero from '../components/Hero';
+import { Link } from 'react-router-dom';
+import { api, assetUrl } from '../api.js';
+import { site } from '../config.js';
+import WorkCard from '../components/WorkCard.jsx';
+import ContactForm from '../components/ContactForm.jsx';
+import Reveal from '../components/Reveal.jsx';
 
 export default function Home() {
-  const [recent, setRecent] = useState([]);
-  useEffect(() => { api.get('/works').then(r => setRecent(r.data.slice(0, 6))); }, []);
+  const [works, setWorks] = useState(null);
+  const [failed, setFailed] = useState(false);
 
-  const services = [
-    { t: 'Interior Painting', d: 'Flawless walls, ceilings and trim.', icon: '🎨' },
-    { t: 'Exterior Painting', d: 'Weather-resistant coatings that last.', icon: '🏠' },
-    { t: 'Commercial', d: 'Offices, retail and industrial spaces.', icon: '🏢' },
-    { t: 'Wallpaper & Texture', d: 'Custom finishes and decorative art.', icon: '✨' },
-  ];
+  useEffect(() => {
+    api.works('?limit=6').then(setWorks).catch(() => { setWorks([]); setFailed(true); });
+  }, []);
+
+  const latest = works && works[0];
 
   return (
     <>
-      <Navbar />
-      <Hero />
-
-      {/* Services */}
-      <section style={{ padding: '100px 0' }}>
-        <div className="container">
-          <h2 style={{ fontSize: 44, textAlign: 'center', marginBottom: 16 }}>Our Services</h2>
-          <p style={{ textAlign: 'center', color: '#666', marginBottom: 60 }}>From single rooms to full buildings — we paint it all.</p>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 24 }}>
-            {services.map((s, i) => (
-              <motion.div key={s.t} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * .1 }} viewport={{ once: true }}
-                style={{ background: '#fff', padding: 36, borderRadius: 20, boxShadow: '0 10px 40px rgba(0,0,0,.06)' }}>
-                <div style={{ fontSize: 42, marginBottom: 16 }}>{s.icon}</div>
-                <h3 style={{ color: 'var(--blue)', marginBottom: 8 }}>{s.t}</h3>
-                <p style={{ color: '#666' }}>{s.d}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Recent Works */}
-      <section style={{ padding: '100px 0', background: '#fff' }}>
-        <div className="container">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 50 }}>
-            <div>
-              <h2 style={{ fontSize: 44 }}>Recent Work</h2>
-              <p style={{ color: '#666' }}>Our latest projects, freshly delivered.</p>
+      <section className="hero">
+        <div className="wrap hero__grid">
+          <div className="hero__copy">
+            <h1 className="hero__title">
+              <span className="line"><span style={{ '--i': 0 }}>Fresh colour,</span></span>
+              <span className="line"><span style={{ '--i': 1 }}>finished properly.</span></span>
+            </h1>
+            <svg className="hero__stroke" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M6 28 C 140 4, 330 38, 594 10" pathLength="1" />
+            </svg>
+            <p className="hero__lead rise" style={{ '--d': '.55s' }}>
+              {site.name} paints homes, offices and public buildings with careful preparation and clean lines, from the first site visit to the final walk-through.
+            </p>
+            <div className="hero__actions rise" style={{ '--d': '.7s' }}>
+              <Link to="/#contact" className="btn btn--red">Get a quote</Link>
+              <Link to="/work" className="btn btn--outline">See our work</Link>
             </div>
-            <a href="/portfolio" style={{ color: 'var(--blue)', fontWeight: 700 }}>View all →</a>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 24 }}>
-            {recent.map((w, i) => (
-              <motion.div key={w._id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * .08 }} viewport={{ once: true }}
-                style={{ borderRadius: 20, overflow: 'hidden', background: '#fff', boxShadow: '0 10px 40px rgba(0,0,0,.08)' }}>
-                <div style={{
-                  height: 220, backgroundImage: `url(${w.imageUrl})`,
-                  backgroundSize: 'cover', backgroundPosition: 'center'
-                }} />
-                <div style={{ padding: 24 }}>
-                  <span style={{ color: 'var(--red)', fontSize: 12, fontWeight: 700, letterSpacing: 1 }}>
-                    {w.category.toUpperCase()}
-                  </span>
-                  <h3 style={{ marginTop: 8, fontSize: 20 }}>{w.title}</h3>
-                  <p style={{ color: '#666', fontSize: 14, marginTop: 8 }}>{w.description.slice(0, 90)}…</p>
-                </div>
-              </motion.div>
+
+          <div className="hero__panel">
+            {works === null ? (
+              <div className="latest latest--skeleton" aria-hidden="true" />
+            ) : latest ? (
+              <Link to={`/work/${latest.id}`} className="latest">
+                <img src={assetUrl(latest.images[0])} alt={latest.title} />
+                <span className="latest__tag">Latest job</span>
+                <span className="latest__caption">
+                  <strong>{latest.title}</strong>
+                  {latest.location && <span>{latest.location}</span>}
+                </span>
+              </Link>
+            ) : (
+              <div className="latest latest--empty">
+                <img src="/logo.png" alt="" />
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <div className="ticker" aria-hidden="true">
+        <div className="ticker__track">
+          {[0, 1].map((n) => (
+            <ul key={n}>
+              {site.services.map((s) => <li key={s.name}>{s.name}<i /></li>)}
+            </ul>
+          ))}
+        </div>
+      </div>
+
+      <section className="section section--chalk" id="recent">
+        <div className="wrap">
+          <Reveal className="section__head">
+            <h2>Recent work</h2>
+            <Link to="/work" className="link">View all projects</Link>
+          </Reveal>
+          {works === null && <p className="muted">Loading projects...</p>}
+          {failed && <p className="notice">Projects could not be loaded right now. Please refresh the page.</p>}
+          {works && works.length === 0 && !failed && (
+            <p className="muted">New projects will appear here as soon as they are published.</p>
+          )}
+          {works && works.length > 0 && (
+            <div className="work-grid">
+              {works.map((w, i) => <WorkCard key={w.id} work={w} index={i} lead={i === 0 && works.length >= 3} />)}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className="section" id="services">
+        <div className="wrap split">
+          <Reveal>
+            <h2>What we paint</h2>
+            <p className="split__intro">Residential, commercial and public buildings, inside and out. Not sure which service fits? Describe the job and we will advise.</p>
+          </Reveal>
+          <ul className="services">
+            {site.services.map((s, i) => (
+              <Reveal as="li" key={s.name} delay={i * 70}>
+                <h3>{s.name}</h3>
+                <p>{s.text}</p>
+              </Reveal>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
 
-      {/* CTA */}
-      <section style={{ padding: '100px 0', background: 'linear-gradient(135deg, #0A2A88, #1E5FD6)', color: '#fff', textAlign: 'center' }}>
-        <div className="container">
-          <h2 style={{ fontSize: 48, marginBottom: 24 }}>Ready to transform your space?</h2>
-          <p style={{ fontSize: 18, opacity: .9, marginBottom: 40 }}>Get a free estimate today — no strings attached.</p>
-          <a href="/contact"><button className="btn-primary" style={{ fontSize: 18 }}>Request a Quote</button></a>
+      <section className="section section--chalk" id="process">
+        <div className="wrap">
+          <Reveal><h2>How we work</h2></Reveal>
+          <ol className="steps">
+            {site.steps.map((s, i) => (
+              <Reveal as="li" key={s.title} delay={i * 120}>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </Reveal>
+            ))}
+          </ol>
         </div>
       </section>
 
-      <footer style={{ background: '#001845', color: '#fff', padding: '40px 0', textAlign: 'center' }}>
-        <div className="container">
-          <p>© {new Date().getFullYear()} SegSam Paint. All rights reserved.</p>
+      <section className="section contact" id="contact">
+        <div className="wrap contact__grid">
+          <Reveal>
+            <h2>Tell us about your job</h2>
+            <p className="contact__lead">Send the details and we will come back with a quote. For a faster reply, call or message us on WhatsApp.</p>
+            <dl className="contact__details">
+              <div><dt>Call</dt><dd><a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a></dd></div>
+              <div><dt>Email</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd></div>
+              <div><dt>Visit</dt><dd>{site.address}</dd></div>
+              <div><dt>Hours</dt><dd>{site.hours}</dd></div>
+            </dl>
+          </Reveal>
+          <Reveal className="contact__card" delay={120}><ContactForm /></Reveal>
         </div>
-      </footer>
+      </section>
     </>
   );
 }
