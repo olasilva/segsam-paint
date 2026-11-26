@@ -7,15 +7,12 @@ export default function Products() {
   const closeModal = () => setSelectedProduct(null);
 
   // --- WHATSAPP NUMBER ---
-  // Your number: 09076591967 -> Formatted for WhatsApp: 2349076591967
   const WHATSAPP_NUMBER = '2349076591967'; 
 
   const handleBuyNow = (product) => {
-    // Create the message you want pre-filled in WhatsApp
-    // %0A is the URL encoded character for a line break
-    const message = `Hello SegSam Paint! I would like to order:%0A%0A*Product:* ${product.name}%0A*Price:* ₦${product.price.toLocaleString()}%0A*Category:* ${product.category}%0A%0APlease let me know how to proceed with payment and delivery.`;
+    // Price removed from the message
+    const message = `Hello SegSam Paint! I would like to inquire about:%0A%0A*Product:* ${product.name}%0A*Category:* ${product.category}%0A%0APlease let me know the available options and pricing.`;
     
-    // Open WhatsApp link
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${message}`, '_blank');
   };
 
@@ -86,16 +83,14 @@ export default function Products() {
                   <h3 style={{ fontSize: '1.2rem', color: 'var(--navy)', marginBottom: '8px' }}>{product.name}</h3>
                   <p style={{ color: '#64748b', fontSize: '0.9rem', marginBottom: '20px', flexGrow: 1 }}>{product.description}</p>
                   
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto' }}>
-                    <span style={{ fontSize: '1.25rem', fontWeight: 'bold', color: 'var(--navy)' }}>
-                      ₦{product.price.toLocaleString()}
-                    </span>
+                  {/* Price removed here, button aligned to the right */}
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', marginTop: 'auto' }}>
                     <button 
                       className="btn-outline" 
                       style={{ padding: '8px 20px', fontSize: '0.9rem', cursor: 'pointer' }}
                       onClick={() => setSelectedProduct(product)}
                     >
-                      View
+                      View Details
                     </button>
                   </div>
                 </div>
@@ -183,9 +178,7 @@ export default function Products() {
                     {selectedProduct.name}
                   </h2>
                 </div>
-                <span style={{ fontSize: '1.75rem', fontWeight: 'bold', color: 'var(--red)' }}>
-                  ₦{selectedProduct.price.toLocaleString()}
-                </span>
+                {/* Price removed from the modal header */}
               </div>
 
               <p style={{ color: '#64748b', fontSize: '1.05rem', lineHeight: '1.6', marginBottom: '30px' }}>
@@ -198,7 +191,7 @@ export default function Products() {
                   style={{ flex: 1, padding: '15px', fontSize: '1.1rem', borderRadius: '8px' }}
                   onClick={() => handleBuyNow(selectedProduct)}
                 >
-                  Buy Now on WhatsApp
+                  Inquire on WhatsApp
                 </button>
                 
                 <button 
