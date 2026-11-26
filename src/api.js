@@ -1,4 +1,6 @@
-const BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+// src/api.js
+
+const BASE = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/$/, '');
 
 export const assetUrl = (p) => (!p ? '' : /^https?:/.test(p) ? p : BASE + p);
 
@@ -9,19 +11,23 @@ export const auth = {
   clear: () => { try { localStorage.removeItem(TOKEN_KEY); } catch { /* private mode */ } },
 };
 
-async function request(path, { method = 'GET', body, form, protectedRoute = false } = {}) {
+async function request(path, { method = 'GET', body, protectedRoute = false } = {}) {
   const headers = {};
   if (protectedRoute) headers.Authorization = `Bearer ${auth.get() || ''}`;
+  
   let payload;
-  if (form) payload = form;
-  else if (body) { headers['Content-Type'] = 'application/json'; payload = JSON.stringify(body); }
+  if (body) { 
+    headers['Content-Type'] = 'application/json'; 
+    payload = JSON.stringify(body); 
+  }
 
   let res;
   try {
     res = await fetch(`${BASE}/api${path}`, { method, headers, body: payload });
   } catch {
-    throw new Error('Could not reach the server. Check your connection and try again.');
+    throw new Error('Could not reach the server. Check your connection.');
   }
+  
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     if (res.status === 401 && protectedRoute) auth.clear();
@@ -35,18 +41,26 @@ async function request(path, { method = 'GET', body, form, protectedRoute = fals
 export const api = {
   works: (query = '') => request(`/works${query}`),
   work: (id) => request(`/works/${id}`),
-  createWork: (form) => request('/works', { method: 'POST', form, protectedRoute: true }),
-  updateWork: (id, form) => request(`/works/${id}`, { method: 'PUT', form, protectedRoute: true }),
+  createWork: (body) => request('/works', { method: 'POST', body, protectedRoute: true }),
+  updateWork: (id, body) => request(`/works/${id}`, { method: 'PUT', body, protectedRoute: true }),
   deleteWork: (id) => request(`/works/${id}`, { method: 'DELETE', protectedRoute: true }),
-  sendInquiry: (body) => request('/inquiries', { method: 'POST', body }),
-  inquiries: () => request('/inquiries', { protectedRoute: true }),
-  markInquiry: (id, read) => request(`/inquiries/${id}/read`, { method: 'PATCH', body: { read }, protectedRoute: true }),
-  deleteInquiry: (id) => request(`/inquiries/${id}`, { method: 'DELETE', protectedRoute: true }),
+  
+  sendInquiry: (body) => request('/contact', { method: 'POST', body }),
+  
   login: (email, password) => request('/auth/login', { method: 'POST', body: { email, password } }),
   me: () => request('/auth/me', { protectedRoute: true }),
 };
 
-// Shrinks phone photos before upload (saves data and time on mobile networks).
+// --- RESTORED HELPERS ---
+export const formatDate = (iso) =>
+  new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+export const formatMonth = (ym) => {
+  if (!ym) return '';
+  const d = new Date(`${ym}-01T00:00:00`);
+  return isNaN(d) ? ym : d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+};
+
 export async function compressImage(file, max = 2000, quality = 0.85) {
   if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
   try {
@@ -63,12 +77,3 @@ export async function compressImage(file, max = 2000, quality = 0.85) {
     return file;
   }
 }
-
-export const formatDate = (iso) =>
-  new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-
-export const formatMonth = (ym) => {
-  if (!ym) return '';
-  const d = new Date(`${ym}-01T00:00:00`);
-  return isNaN(d) ? ym : d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
-};
