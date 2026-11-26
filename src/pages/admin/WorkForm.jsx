@@ -1,23 +1,24 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { api } from '../../api.js';
+import { api, assetUrl } from '../../api.js';
 import { categories } from '../../config.js';
 
 export default function WorkForm() {
   const { id } = useParams();
   const editing = Boolean(id);
   const navigate = useNavigate();
+  const fileRef = useRef(null);
 
-  // Changed 'images' to 'image' to match your backend schema
   const [fields, setFields] = useState({ 
     title: '', 
     category: categories ? categories[0] : 'Residential', 
     location: '', 
     completedAt: '', 
-    description: '',
-    image: '' // Added image URL field
+    description: '' 
   });
   
+  const [images, setImages] = useState([]); // New files picked from PC
+  const [existingImages, setExistingImages] = useState([]); // Saved URLs from backend
   const [loading, setLoading] = useState(editing);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -29,28 +30,41 @@ export default function WorkForm() {
         title: w.title, 
         category: w.category, 
         location: w.location || '', 
+        // Handle date format for the input
         completedAt: w.completedAt ? w.completedAt.split('T')[0] : '', 
-        description: w.description || '',
-        image: w.image || '' 
+        description: w.description || '' 
       });
+      setExistingImages(w.images || []);
     }).catch((e) => setError(e.message)).finally(() => setLoading(false));
   }, [id, editing]);
 
   const set = (k) => (e) => setFields({ ...fields, [k]: e.target.value });
 
+  const pick = (e) => {
+    const files = Array.from(e.target.files);
+    setImages((prev) => [...prev, ...files]);
+    e.target.value = ''; // Reset input so you can select the same file again if needed
+  };
+
   async function submit(e) {
     e.preventDefault();
     if (!fields.title.trim()) return setError('Add a title for this work.');
-    if (!fields.image.trim()) return setError('Add an image URL.');
+    if (!editing && images.length === 0) return setError('Please select at least one image.');
     
     setBusy(true); 
     setError('');
     
+    const formData = new FormData();
+    Object.keys(fields).forEach((key) => formData.append(key, fields[key]));
+    
+    // Append new images
+    images.forEach((image) => formData.append('images', image));
+
     try {
       if (editing) {
-        await api.updateWork(id, fields);
+        await api.updateWork(id, formData);
       } else {
-        await api.createWork(fields);
+        await api.createWork(formData);
       }
       navigate('/admin');
     } catch (err) {
@@ -71,7 +85,7 @@ export default function WorkForm() {
       <form className="form form--admin" onSubmit={submit}>
         
         <label>Title
-          <input value={fields.title} onChange={set('title')} maxLength={120} placeholder="Example: Four-bedroom duplex, full repaint" required />
+          <input value={fields.title} onChange={set('title')} required />
         </label>
 
         <div className="form__grid form__grid--3">
@@ -81,35 +95,46 @@ export default function WorkForm() {
             </select>
           </label>
           <label>Location
-            <input value={fields.location} onChange={set('location')} maxLength={100} placeholder="Example: Maitama, Abuja" />
+            <input value={fields.location} onChange={set('location')} />
           </label>
           <label>Date completed
             <input type="date" value={fields.completedAt} onChange={set('completedAt')} />
           </label>
         </div>
 
-        <label>Image URL (Link to a photo)
+        <div style={{ marginBottom: '20px' }}>
+          <label style={{ display: 'block', marginBottom: '10px' }}>Images</label>
           <input 
-            value={fields.image} 
-            onChange={set('image')} 
-            placeholder="https://images.unsplash.com/photo-..." 
-            required 
+            type="file" 
+            accept="image/*" 
+            multiple 
+            ref={fileRef} 
+            onChange={pick} 
+            style={{ display: 'none' }}
           />
-        </label>
-        {fields.image && (
-          <div style={{ marginTop: '10px' }}>
-            <img src={fields.image} alt="Preview" style={{ height: '150px', borderRadius: '8px', objectFit: 'cover' }} />
-          </div>
-        )}
+          <button type="button" className="btn btn--outline" onClick={() => fileRef.current.click()}>
+            + Select Photos from PC
+          </button>
+        </div>
+
+        {/* Preview of images */}
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '20px' }}>
+          {existingImages.map((url, i) => (
+            <img key={`existing-${i}`} src={assetUrl(url)} alt="" style={{ height: '100px', borderRadius: '8px', objectFit: 'cover' }} />
+          ))}
+          {images.map((file, i) => (
+            <img key={`new-${i}`} src={URL.createObjectURL(file)} alt="" style={{ height: '100px', borderRadius: '8px', objectFit: 'cover' }} />
+          ))}
+        </div>
 
         <label>Description
-          <textarea rows="6" value={fields.description} onChange={set('description')} maxLength={4000} placeholder="What was done, the paint and finish used..." required />
+          <textarea rows="6" value={fields.description} onChange={set('description')} required />
         </label>
 
-        {error && <p className="form__error" role="alert">{error}</p>}
+        {error && <p style={{ color: 'red' }}>{error}</p>}
         
         <div className="form__actions">
-          <button className="btn btn--red" disabled={busy}>{busy ? 'Saving...' : editing ? 'Save changes' : 'Publish work'}</button>
+          <button className="btn btn--red" disabled={busy}>{busy ? 'Uploading...' : 'Publish work'}</button>
           <Link to="/admin" className="btn btn--outline">Cancel</Link>
         </div>
       </form>

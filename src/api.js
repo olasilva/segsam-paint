@@ -11,12 +11,16 @@ export const auth = {
   clear: () => { try { localStorage.removeItem(TOKEN_KEY); } catch { /* private mode */ } },
 };
 
-async function request(path, { method = 'GET', body, protectedRoute = false } = {}) {
+async function request(path, { method = 'GET', body, form, protectedRoute = false } = {}) {
   const headers = {};
   if (protectedRoute) headers.Authorization = `Bearer ${auth.get() || ''}`;
   
   let payload;
-  if (body) { 
+  
+  if (form) {
+    // If it's FormData, don't set Content-Type (browser handles the boundary)
+    payload = form;
+  } else if (body) { 
     headers['Content-Type'] = 'application/json'; 
     payload = JSON.stringify(body); 
   }
@@ -41,8 +45,9 @@ async function request(path, { method = 'GET', body, protectedRoute = false } = 
 export const api = {
   works: (query = '') => request(`/works${query}`),
   work: (id) => request(`/works/${id}`),
-  createWork: (body) => request('/works', { method: 'POST', body, protectedRoute: true }),
-  updateWork: (id, body) => request(`/works/${id}`, { method: 'PUT', body, protectedRoute: true }),
+  // Changed to `form` to support file uploads
+  createWork: (form) => request('/works', { method: 'POST', form, protectedRoute: true }),
+  updateWork: (id, form) => request(`/works/${id}`, { method: 'PUT', form, protectedRoute: true }),
   deleteWork: (id) => request(`/works/${id}`, { method: 'DELETE', protectedRoute: true }),
   
   sendInquiry: (body) => request('/contact', { method: 'POST', body }),
@@ -51,7 +56,7 @@ export const api = {
   me: () => request('/auth/me', { protectedRoute: true }),
 };
 
-// --- RESTORED HELPERS ---
+// --- HELPERS ---
 export const formatDate = (iso) =>
   new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
