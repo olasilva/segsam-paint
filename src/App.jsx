@@ -1,7 +1,7 @@
 import { Routes, Route } from 'react-router-dom';
 import SiteLayout from './components/SiteLayout.jsx';
 import Home from './pages/Home.jsx'; 
-import Products from './pages/products.jsx'; // <-- CHANGED TO LOWERCASE 'p'
+import Products from './pages/products.jsx'; // Lowercase 'p' to match your file tree
 import Works from './pages/Works.jsx';
 import WorkDetail from './pages/WorkDetail.jsx';
 import NotFound from './pages/NotFound.jsx';
