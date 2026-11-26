@@ -1,7 +1,7 @@
 import { Routes, Route } from 'react-router-dom';
 import SiteLayout from './components/SiteLayout.jsx';
-import Home from './pages/Home.jsx';
-import Products from './pages/Products.jsx'; // <-- New Import
+import Home from './pages/Home.jsx'; 
+import Products from './pages/products.jsx'; // <-- CHANGED TO LOWERCASE 'p'
 import Works from './pages/Works.jsx';
 import WorkDetail from './pages/WorkDetail.jsx';
 import NotFound from './pages/NotFound.jsx';
@@ -15,7 +15,7 @@ export default function App() {
     <Routes>
       <Route element={<SiteLayout />}>
         <Route index element={<Home />} />
-        <Route path="products" element={<Products />} /> {/* <-- New Route */}
+        <Route path="products" element={<Products />} /> 
         <Route path="work" element={<Works />} />
         <Route path="work/:id" element={<WorkDetail />} />
         <Route path="*" element={<NotFound />} />
