@@ -18,7 +18,6 @@ async function request(path, { method = 'GET', body, form, protectedRoute = fals
   let payload;
   
   if (form) {
-    // If it's FormData, don't set Content-Type (browser handles the boundary)
     payload = form;
   } else if (body) { 
     headers['Content-Type'] = 'application/json'; 
@@ -45,12 +44,16 @@ async function request(path, { method = 'GET', body, form, protectedRoute = fals
 export const api = {
   works: (query = '') => request(`/works${query}`),
   work: (id) => request(`/works/${id}`),
-  // Changed to `form` to support file uploads
   createWork: (form) => request('/works', { method: 'POST', form, protectedRoute: true }),
   updateWork: (id, form) => request(`/works/${id}`, { method: 'PUT', form, protectedRoute: true }),
   deleteWork: (id) => request(`/works/${id}`, { method: 'DELETE', protectedRoute: true }),
   
   sendInquiry: (body) => request('/contact', { method: 'POST', body }),
+  
+  // --- ADDED THESE BACK IN ---
+  inquiries: () => request('/contact', { protectedRoute: true }),
+  deleteInquiry: (id) => request(`/contact/${id}`, { method: 'DELETE', protectedRoute: true }),
+  markInquiry: (id, read) => request(`/contact/${id}/read`, { method: 'PATCH', body: { read }, protectedRoute: true }),
   
   login: (email, password) => request('/auth/login', { method: 'POST', body: { email, password } }),
   me: () => request('/auth/me', { protectedRoute: true }),
