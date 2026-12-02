@@ -1,19 +1,15 @@
 import { useState } from 'react';
 import { products } from '../data/products';
 import Reveal from '../components/Reveal';
+import { site } from '../config.js';
 
 export default function Products() {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const closeModal = () => setSelectedProduct(null);
 
-  // --- WHATSAPP NUMBER ---
-  const WHATSAPP_NUMBER = '2349076591967'; 
-
   const handleBuyNow = (product) => {
-    // Price removed from the message
-    const message = `Hello SegSam Paint! I would like to inquire about:%0A%0A*Product:* ${product.name}%0A*Category:* ${product.category}%0A%0APlease let me know the available options and pricing.`;
-    
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${message}`, '_blank');
+    const message = `Hello SegSam Paint! I would like to inquire about:\n\nProduct: ${product.name}\nCategory: ${product.category}\n\nPlease let me know the available options and pricing.`;
+    window.open(`https://wa.me/${site.whatsapp}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -57,11 +53,11 @@ export default function Products() {
                 e.currentTarget.style.boxShadow = '0 4px 20px rgba(0,0,0,0.05)';
               }}
               >
-                <div style={{ height: '220px', overflow: 'hidden', position: 'relative' }}>
+                <div style={{ height: '220px', overflow: 'hidden', position: 'relative', background: '#f8fafc' }}>
                   <img 
                     src={product.image} 
                     alt={product.name} 
-                    style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
+                    style={{ width: '100%', height: '100%', objectFit: 'contain' }}
                   />
                   <span style={{
                     position: 'absolute',
@@ -154,11 +150,11 @@ export default function Products() {
               ✕
             </button>
 
-            <div style={{ height: '350px', width: '100%' }}>
+            <div style={{ height: '350px', width: '100%', background: '#f8fafc' }}>
               <img 
                 src={selectedProduct.image} 
                 alt={selectedProduct.name} 
-                style={{ width: '100%', height: '100%', objectFit: 'cover', borderTopLeftRadius: '16px', borderTopRightRadius: '16px' }} 
+                style={{ width: '100%', height: '100%', objectFit: 'contain', borderTopLeftRadius: '16px', borderTopRightRadius: '16px' }}
               />
             </div>
 
@@ -182,7 +178,7 @@ export default function Products() {
               </div>
 
               <p style={{ color: '#64748b', fontSize: '1.05rem', lineHeight: '1.6', marginBottom: '30px' }}>
-                {selectedProduct.description} Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.
+                {selectedProduct.description}
               </p>
 
               <div style={{ display: 'flex', gap: '15px' }}>

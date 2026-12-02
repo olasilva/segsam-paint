@@ -4,6 +4,7 @@ import { useReveal } from './Reveal.jsx';
 
 export default function WorkCard({ work, lead = false, index = 0 }) {
   const [ref, seen] = useReveal();
+  const coverImage = work.images?.[0] || work.image || work.imageUrl;
   
   return (
     <Link
@@ -13,8 +14,7 @@ export default function WorkCard({ work, lead = false, index = 0 }) {
       style={{ '--d': `${Math.min(index, 5) * 90}ms` }}
     >
       <div className="work-card__media">
-        {/* Fallback in case image is named imageUrl in your DB */}
-        <img src={assetUrl(work.image || work.imageUrl)} alt={work.title} loading="lazy" />
+        <img src={assetUrl(coverImage)} alt={work.title} loading="lazy" />
       </div>
       <div className="work-card__body">
         <h3>{work.title}</h3>

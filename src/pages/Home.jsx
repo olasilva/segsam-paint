@@ -125,8 +125,10 @@ export default function Home() {
             <p className="contact__lead">Send the details and we will come back with a quote. For a faster reply, call or message us on WhatsApp.</p>
             <dl className="contact__details">
               <div><dt>Call</dt><dd><a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a></dd></div>
+              <div><dt>WhatsApp</dt><dd><a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noreferrer">{site.phone_2}</a></dd></div>
               <div><dt>Email</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd></div>
-              <div><dt>Visit</dt><dd>{site.address}</dd></div>
+              <div><dt>Visit 1</dt><dd>{site.address}</dd></div>
+              <div><dt>Visit 2</dt><dd>{site.address_2}</dd></div>
               <div><dt>Hours</dt><dd>{site.hours}</dd></div>
             </dl>
           </Reveal>

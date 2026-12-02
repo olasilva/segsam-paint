@@ -53,9 +53,14 @@ export default function SiteLayout() {
       <footer className="footer">
         <div className="wrap footer__row">
           <img src="/logo.png" alt={site.name} width="72" height="66" />
-          <p>{site.address}<br />{site.hours}</p>
+          <p>
+            {site.address}<br />
+            {site.address_2}<br />
+            {site.hours}
+          </p>
           <p>
             <a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a><br />
+            <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noreferrer">{site.phone_2} (WhatsApp)</a><br />
             <a href={`mailto:${site.email}`}>{site.email}</a>
           </p>
           <p className="footer__copy">© {new Date().getFullYear()} {site.name}</p>

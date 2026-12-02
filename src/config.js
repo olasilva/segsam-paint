@@ -2,8 +2,9 @@
 // Replace every placeholder below with SegSam Paint's real details before launch.
 export const site = {
   name: 'SegSam Paint',
-  phone: '090 688 80997', // local format, spaces allowed
-  whatsapp: '090 765 91967', // international format, digits only, no +
+  phone: '090 688 80997',
+  phone_2: '090 765 91967',
+  whatsapp: '2349076591967',
   email: 'segsamproduct@gmail.com',
   address: '21 Ola Williams, chief Rotimi Williams Estate (KayFarm) Obawole Lagos, Nigeria',
   address_2: '27 Onasanya, merian, abule Egba, lagos, Nigeria',
